@@ -3,8 +3,8 @@
 A Common Lisp library for working with algebra written as ordinary strings,
 such as `"x^2 - 3x + 2"`.
 
-**Status:** early work in progress. The parser in `pae.lsp` is unfinished and
-does not load yet.
+**Status:** early work in progress. `pae.lsp` tokenizes a string, builds term
+objects and has first pieces of term multiplication. The API will change.
 
 ## Planned
 
