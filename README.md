@@ -31,14 +31,16 @@ list of `(variable exponent)` pairs.
 - Tokenizing a string into numbers, symbols and parentheses
 - Grouping tokens into terms
 - Exponents and numeric coefficients, with any number of variables
-- Multiplying two terms
+- Multiplying, adding and subtracting a pair of like terms
 - Finding the first `*`, `/` or implied product in a list of terms
 
 ## Known gaps
 
-- Addition fails when a term has no written coefficient, as in `x + x`
-- Subtraction is not written yet, so loading warns that `SUBT` is undefined
-- Nothing rewrites a whole expression yet
+- `pemdas-h`, the pass that simplifies a whole expression, is unfinished: it
+  returns `NIL` after the first product it replaces
+- Like terms are not collected across an expression
+- Subtracting unlike terms with `subt` puts a `+` between them
+- `add` and `subt` need written coefficients; run `set-coeff-1` first
 - Parentheses are tokenized but not evaluated
 
 ## Planned

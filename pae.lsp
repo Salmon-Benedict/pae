@@ -103,8 +103,17 @@ poly
         (t
             (parse-terms (rest l) (cons (first l) term) result))))
 
-;(defun set-coeff-1 (l)
+(defun set-coeff-1 (l &optional (result '()))
 
+    (cond
+    ((null l) (reverse result))
+    ((and (eq :poly (math-obj-kind (first l))) (null (math-obj-coeff (first l))))
+        (setf (math-obj-coeff (first l)) 1)
+        (set-coeff-1 (rest l) (cons (first l) result))
+    )
+    (t (set-coeff-1 (rest l) (cons (first l) result)))
+    )
+)
 
 ; returns a the first parenthetical
 (defun parse_paren (l &optional (result '()))
@@ -126,14 +135,15 @@ poly
         (reverse result))
 )
 |#
-; returns a polynomian followed by a ^ and a polynomial
+; returns a polynomial followed by a ^ and a polynomial
 ; returns a polynomial followed by a * or / and a polynomial
 ; returns a polynomial followed by a + or - and a polynomial
-
 ; In a "xy" case, it returns x * y
 ; returns nil otherwise
+; does so in pemdas order
 
 (defun pemdas (l)
+
 
     (cond
         ; xy case
@@ -145,7 +155,45 @@ poly
         ((null (cddr l)) nil)
         ((member (math-obj-kind (second l)) '(* /))
             (list (first l) (second l) (third l)))
+        ; + - case
+        #|
+        ((member (math-obj-kind (second l)) '(+ -))
+            (list (first l) (second l) (third l)))
+        |#
         (t (pemdas (rest l))))
+)
+
+; simplifies a 3-part expression
+; ex:  5x * 5y
+(defun simple (t1 t2 symbol)
+
+    (cond
+        ;((eq symbol '^) (power t1 t2))
+        ((eq symbol '*) (mult t1 t2))
+        ((eq symbol '/)
+            (list (make-math-obj :kind #\()
+            t1
+            (make-math-obj :kind symbol)
+            t2
+            (make-math-obj :kind #\))))
+        ((eq symbol '+) (add t1 t2))
+        ((eq symbol '-) (subt t1 t2))
+    )
+)
+; returns a simplified list expression
+; ex 5x + y - 2x
+
+(defun pemdas-h (l)
+
+
+    (let* ((expression (pemdas l))
+           (sign (and expression (math-obj-kind (second expression)))))
+      (if (or (equal '* sign) (equal '/ sign) (equal '+ sign) (equal '- sign))
+          (progn
+        (setf l (subst (simple (first expression) (third expression) sign) (first expression) l))
+            (setf l (remove-if (lambda (x) (or (eql x (second expression)) (eql x (third expression)))) l))
+            (pemdas l))
+          l))
 )
 ; helper, multiplies degree terms
 (defun mult-vars (vars1 vars2 &optional (result '()))
@@ -188,20 +236,17 @@ poly
     (t (list t1 (make-math-obj :kind '+) t2))
     )
 )
-; simplifies a parenthetical expression
-; ex: 
-(defun simple (t1 t2 symbol)
+
+; returns the difference of two polynomials
+(defun subt (t1 t2)
 
     (cond
-        ;((eq symbol '^) (power t1 t2))
-        ((eq symbol '*) (mult t1 t2))
-        ((eq symbol '/)
-            (list (make-math-obj :kind #\()
-            t1
-            (make-math-obj :kind symbol)
-            t2
-            (make-math-obj :kind #\))))
-        ((eq symbol '+) (add t1 t2))
-        ((eq symbol '-) (subt t1 t2))
+    ((equal (math-obj-poly t1) (math-obj-poly t2))
+        (let* ((n (- (math-obj-coeff t1) (math-obj-coeff t2) ))
+            (result (make-math-obj :kind :poly :coeff n :poly (math-obj-poly t1))))
+        result)
+    )
+    (t (list t1 (make-math-obj :kind '+) t2))
     )
 )
+
