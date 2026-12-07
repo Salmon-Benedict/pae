@@ -43,12 +43,28 @@ To simplify an expression:
 ;; => three terms: x^2, -2x and 2
 ```
 
+To expand a product, pass each factor as a list of terms:
+
+```lisp
+(defun terms (s) (signed-terms (prep s)))
+
+(expand-parens (terms "x - 1") (terms "x - 2"))
+;; => x^2, -3x and 2
+
+;; Wilkinson's polynomial, (x - 1)(x - 2)...(x - 20)
+(apply (function expand-parens)
+       (loop for k from 1 to 20
+             collect (terms (format nil "x - ~D" k))))
+;; => 21 terms with exact integer coefficients
+```
+
 ## Known gaps
 
 - Terms that cancel are kept with a zero coefficient: `x - x` gives `0x`
 - Variables must be in the same order to match: `xy + yx` is not combined
 - Division is not supported by the steps above
-- Parentheses are tokenized but not evaluated
+- Parentheses in a string are not evaluated yet: `"(x - 1)(x - 2)"` is an error,
+  so factors are passed separately
 
 ## Planned
 

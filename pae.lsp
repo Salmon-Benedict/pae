@@ -265,3 +265,19 @@ poly
     )
 )
 
+(defun zero-zeroes (l)
+
+)
+(defun expand-parens (l1 l2 &rest more)
+  "Expands the product of two or more lists of polynomial terms, l1, l2, and any additional lists provided via &rest."
+  (unless (and (listp l1) (listp l2))
+    (error "expand-parens: l1 and l2 must be lists"))
+  (let ((result '()))
+    (dolist (x l1)
+      (dolist (y l2)
+        (push (mult x y) result)))
+    (setf result (add-all (reverse result)))
+    (if (and more (first more))
+        (apply #'expand-parens result (first more) (rest more))
+        result))
+)
