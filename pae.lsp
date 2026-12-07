@@ -16,14 +16,14 @@ poly
 (declaim (ftype function
     ; parsing
     ps-num parse-str separator? structural
-    smooth-structural smooth-structural_2 parse-terms set-coeff-1 parse_paren
+    smooth-structural smooth-structural_2 parse-terms set-coeff-1 parse-paren
     ; simplifying
     pemdas simple pemdas-h
     ; arithmetic
     mult-vars mult add signed-terms add-all subt zero-zeroes expand-parens
     ; Wilkinson
     terms wilkinson-n alter-19 print-results))
-    
+
 (defun ps-num (c &optional (result 0))
 
     (cond
@@ -99,7 +99,10 @@ poly
                           :coeff (math-obj-coeff (first l))
                           :poly (math-obj-poly (second l)))
                       result)))
-        (t (smooth-structural_2 (rest l) (cons (first l) result)))))        
+        (t (smooth-structural_2 (rest l) (cons (first l) result)))))
+
+;;; After structuring
+
 ; math object encountered (+,-,*,/, parenthesis)
 ; parse expression on math object
 ; separate it into bigger tokens of polynomials, signs, and parenthesis
@@ -130,7 +133,7 @@ poly
 )
 
 ; returns a the first parenthetical
-(defun parse_paren (l &optional (result '()))
+(defun parse-paren (l &optional (result '()))
 
     (when (eql #\( (first l))
         (loop while (and l (not (eql (first result) #\))))
@@ -155,7 +158,7 @@ poly
 ; In a "xy" case, it returns x * y
 ; returns nil otherwise
 ; does so in pemdas order
-
+; --sort of.
 (defun pemdas (l)
 
     (cond
@@ -281,6 +284,7 @@ poly
 
 (defun zero-zeroes (l)
     (remove-if (lambda (term) (zerop (math-obj-coeff term))) l))
+
 (defun expand-parens (terms1 terms2 &rest more)
   "Expands the product of two or more lists of polynomial terms, terms1, terms2, and any additional lists provided via &rest."
   (unless (and (listp terms1) (listp terms2))
@@ -313,12 +317,35 @@ poly
     terms
 )
 
+; Given a flat list of tokens with parenthetical groupings (e.g., '(( ... ) ( ... ) ...)), 
+; returns a list of lists, where each sublist contains the tokens inside a single parenthetical group.
+(defun split-parens (parens &optional (result '()))
+
+    (cond
+    ((null parens) (reverse result))
+    (t (let ((group (parse-paren parens)))
+        (split-parens (nthcdr (length group) parens) (cons group result)))))
+);;; Inputting equations, and calling functions to structure and expand.
+
 (defun print-results (terms)
 
 (dolist (term terms)
     (format t "~A ~A~%" (math-obj-coeff term) (math-obj-poly term)))
 
 )
+
+(defun input-equation ()
+  (format t "input equation: ")
+  (finish-output)
+  (parse-str (read-line)))
+  
+  (defun equation-expand (p)
+; p is the output of parse-str
+    (apply #'expand-parens
+        (mapcar (lambda (group)
+                    (signed-terms (set-coeff-1 (smooth-structural_2 (smooth-structural
+                        (structural (butlast (rest group))))))))   ; drop ( and )
+                (split-parens p))))
 ;;; main
 
 (defparameter *w* (apply #'expand-parens (mapcar #'terms (wilkinson-n))))
@@ -326,3 +353,5 @@ poly
 (format t "~%~%")
 (alter-19 *w* (- (expt 2 -23)))
 (print-results *w*)
+
+(print-results (equation-expand (input-equation)))

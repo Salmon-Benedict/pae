@@ -59,11 +59,16 @@ To expand a product, pass each factor as a list of terms:
 `pae.lsp` also has `terms`, `wilkinson-n` (the twenty factors as strings) and
 `alter-19`, which adds to the x^19 coefficient. Loading the file builds
 Wilkinson's polynomial in `*w*`, prints it, applies his perturbation of -2^-23
-and prints it again:
+and prints it again. It then asks for a product of your own and expands it:
 
 ```
 sbcl --script pae.lsp
+...
+input equation: (x - 1)(x - 2)(x - 3)
 ```
+
+The input must be two or more parenthesized factors with nothing outside the
+parentheses.
 
 ## Known gaps
 
@@ -71,8 +76,10 @@ sbcl --script pae.lsp
   unless you pass the result through `zero-zeroes`
 - Variables must be in the same order to match: `xy + yx` is not combined
 - Division is not supported by the steps above
-- Parentheses in a string are not evaluated yet: `"(x - 1)(x - 2)"` is an error,
-  so factors are passed separately
+- In that input, anything outside the parentheses, as in `2(x - 1)(x - 2)`, is
+  not supported and can loop forever
+- Nested parentheses and powers of a factor, as in `(x - 1)^2`, are not
+  supported
 
 ## Planned
 
