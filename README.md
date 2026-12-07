@@ -1,8 +1,8 @@
-# parens
+# PArEns, Polynomial Algebra Engine
 
 A Common Lisp library for working with algebra written as ordinary strings,
-such as `"x^2 - 3x + 2"`. The code is in `pae.lsp` (PAE: polynomial algebra
-engine), developed with SBCL.
+such as `"x^2 - 3x + 2"`. The code is in `pae.lsp`,
+developed with SBCL.
 
 **Status:** early work in progress. The API will change.
 
@@ -67,7 +67,8 @@ sbcl --script pae.lsp
 
 ## Known gaps
 
-- Terms that cancel are kept with a zero coefficient: `x - x` gives `0x`
+- Terms that cancel are kept with a zero coefficient (`x - x` gives `0x`)
+  unless you pass the result through `zero-zeroes`
 - Variables must be in the same order to match: `xy + yx` is not combined
 - Division is not supported by the steps above
 - Parentheses in a string are not evaluated yet: `"(x - 1)(x - 2)"` is an error,

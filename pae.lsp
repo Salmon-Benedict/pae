@@ -1,4 +1,6 @@
-#|parens, a polynomial algebra engine (PAE) by Stewart Breier |#
+#|parens, a polynomial algebra engine (PAE) by Stewart Breier
+PArEns
+|#
 
 ; ex: "(3x^2y^4 - 2)(x^2 + y)"
 ; returns the math-obj structure
@@ -10,6 +12,18 @@ coeff
 poly 
 
 )
+
+(declaim (ftype function
+    ; parsing
+    ps-num parse-str separator? structural
+    smooth-structural smooth-structural_2 parse-terms set-coeff-1 parse_paren
+    ; simplifying
+    pemdas simple pemdas-h
+    ; arithmetic
+    mult-vars mult add signed-terms add-all subt zero-zeroes expand-parens
+    ; Wilkinson
+    terms wilkinson-n alter-19 print-results))
+    
 (defun ps-num (c &optional (result 0))
 
     (cond
@@ -266,8 +280,7 @@ poly
 )
 
 (defun zero-zeroes (l)
-
-)
+    (remove-if (lambda (term) (zerop (math-obj-coeff term))) l))
 (defun expand-parens (terms1 terms2 &rest more)
   "Expands the product of two or more lists of polynomial terms, terms1, terms2, and any additional lists provided via &rest."
   (unless (and (listp terms1) (listp terms2))
