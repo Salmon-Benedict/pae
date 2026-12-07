@@ -31,15 +31,15 @@ list of `(variable exponent)` pairs.
 - Tokenizing a string into numbers, symbols and parentheses
 - Grouping tokens into terms
 - Exponents and numeric coefficients, with any number of variables
-- Multiplying, adding and subtracting a pair of like terms
-- Finding the first `*`, `/` or implied product in a list of terms
+- Multiplying out the products in an expression, including implied ones such
+  as `xy`, with `pemdas-h`
+- Adding and subtracting a pair of like terms
 
 ## Known gaps
 
-- `pemdas-h`, the pass that simplifies a whole expression, is unfinished: it
-  returns `NIL` after the first product it replaces
-- Like terms are not collected across an expression
-- Subtracting unlike terms with `subt` puts a `+` between them
+- Like terms are not collected across an expression: `x + x` stays as it is
+- Division is only kept as a parenthesized fraction, and multiplying after one,
+  as in `x/y*z`, is an error
 - `add` and `subt` need written coefficients; run `set-coeff-1` first
 - Parentheses are tokenized but not evaluated
 

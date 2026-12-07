@@ -192,7 +192,7 @@ poly
           (progn
         (setf l (subst (simple (first expression) (third expression) sign) (first expression) l))
             (setf l (remove-if (lambda (x) (or (eql x (second expression)) (eql x (third expression)))) l))
-            (pemdas l))
+            (pemdas-h l))
           l))
 )
 ; helper, multiplies degree terms
@@ -246,7 +246,7 @@ poly
             (result (make-math-obj :kind :poly :coeff n :poly (math-obj-poly t1))))
         result)
     )
-    (t (list t1 (make-math-obj :kind '+) t2))
+    (t (list t1 (make-math-obj :kind '-) t2))
     )
 )
 
