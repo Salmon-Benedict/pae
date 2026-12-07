@@ -55,7 +55,7 @@ var-e
     ((separator? (first l)) (structural (rest l) (cons (make-math-obj :kind (first l)) result)))
     ((numberp (first l)) (structural (rest l) (cons (make-math-obj :kind :number :coeff (first l)) result)))
     ((eql '^ (first l)) (structural (rest l) (cons (make-math-obj :kind :expt) result)))
-    (t (structural (rest l) (cons (make-math-obj :kind :var-e :var-e (list (first l) 1)) result)))
+    (t (structural (rest l) (cons (make-math-obj :kind :var-e :var-e (list (list (first l) 1))) result)))
     )
 )
 
@@ -68,7 +68,7 @@ var-e
               (eq :expt (math-obj-kind (second l))))
             (smooth-structural (cdddr l)
                 (cons (make-math-obj :kind :var-e :var-e 
-                (list (first (math-obj-var-e (first l))) (math-obj-coeff (third l)))) result))) 
+                (list (list (first (first (math-obj-var-e (first l)))) (math-obj-coeff (third l))))) result)))
                 (t (smooth-structural (rest l) (cons (first l) result))))
 )
 
@@ -134,6 +134,24 @@ var-e
             (list (first l) (second l) (third l)))
         (t (pemdas (rest l))))
 )
+; helper, multiplies degree terms
+(defun mult-vars (vars1 vars2 &optional (result '()))
+
+    (cond
+    ((null vars1) (append (reverse result) vars2))
+    ((assoc (first (first vars1)) vars2)
+        ;match
+        (let* ((match (assoc (first (first vars1)) vars2))
+            (deg (+ (second (first vars1)) (second match))))
+        (mult-vars (rest vars1) (remove match vars2)
+        (cons (list (first match) deg) result))
+        )
+    )
+        ;no match
+    (t (mult-vars (rest vars1) vars2 (cons (first vars1) result)))
+    )
+)
+
 ; multiplies 2 polynomial terms
 (defun mult (t1 t2)
 
@@ -141,26 +159,6 @@ var-e
         (setf (math-obj-coeff result)
             (* (or (math-obj-coeff t1) 1) (or (math-obj-coeff t2) 1)))
         (setf (math-obj-var-e result)
-              (list (first (math-obj-var-e t1))        ; the variable
-                    (+ (second (math-obj-var-e t1))                             ; exponent of t1
-                       (second (math-obj-var-e t2)))))                        ; exponent of t2    result) 
+            (mult-vars (math-obj-var-e t1) (math-obj-var-e t2)))
     result) 
 )
-#|
-; simplify terms
-; find the first set of parenthesis
-; find the innermost set of parenthesis
-; operate on same term expressions
-
-; (x + x^2 + 2x + 5) -> x^2 + 3x + 5
-(defun opera (l)
-    
-    (cond
-    ((null l) nil)
-    ((eql (math-obj-kind (first l) (:polynomial)))
-        (when (and (rest l) (eql (math-obj-kind (second l) :sign)))
-
-    )
-
-    )
-|#
