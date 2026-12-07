@@ -5,9 +5,9 @@
 
 (defstruct math-obj
 
-kind
+kind ;poly, sign 
 coeff
-var-e 
+poly 
 
 )
 (defun ps-num (c &optional (result 0))
@@ -55,7 +55,7 @@ var-e
     ((separator? (first l)) (structural (rest l) (cons (make-math-obj :kind (first l)) result)))
     ((numberp (first l)) (structural (rest l) (cons (make-math-obj :kind :number :coeff (first l)) result)))
     ((eql '^ (first l)) (structural (rest l) (cons (make-math-obj :kind :expt) result)))
-    (t (structural (rest l) (cons (make-math-obj :kind :var-e :var-e (list (list (first l) 1))) result)))
+    (t (structural (rest l) (cons (make-math-obj :kind :poly :poly (list (list (first l) 1))) result)))
     )
 )
 
@@ -64,11 +64,11 @@ var-e
     (cond
         ((null l) (reverse result))
         ((and (rest l)
-              (eq :var-e (math-obj-kind (first l)))
+              (eq :poly (math-obj-kind (first l)))
               (eq :expt (math-obj-kind (second l))))
             (smooth-structural (cdddr l)
-                (cons (make-math-obj :kind :var-e :var-e 
-                (list (list (first (first (math-obj-var-e (first l)))) (math-obj-coeff (third l))))) result)))
+                (cons (make-math-obj :kind :poly :poly 
+                (list (list (first (first (math-obj-poly (first l)))) (math-obj-coeff (third l))))) result)))
                 (t (smooth-structural (rest l) (cons (first l) result))))
 )
 
@@ -78,12 +78,12 @@ var-e
         ((null l) (reverse result))
         ((and (rest l)
               (eq :number (math-obj-kind (first l)))
-              (eq :var-e (math-obj-kind (second l))))
+              (eq :poly (math-obj-kind (second l))))
             (smooth-structural_2 (cddr l)
                 (cons (make-math-obj
-                          :kind  :var-e
+                          :kind  :poly
                           :coeff (math-obj-coeff (first l))
-                          :var-e (math-obj-var-e (second l)))
+                          :poly (math-obj-poly (second l)))
                       result)))
         (t (smooth-structural_2 (rest l) (cons (first l) result)))))        
 ; math object encountered (+,-,*,/, parenthesis)
@@ -102,6 +102,8 @@ var-e
                                (if term (cons (reverse term) result) result))))
         (t
             (parse-terms (rest l) (cons (first l) term) result))))
+
+;(defun set-coeff-1 (l)
 
 
 ; returns a the first parenthetical
@@ -124,11 +126,22 @@ var-e
         (reverse result))
 )
 |#
-; returns nil if no * or / is found
+; returns a polynomian followed by a ^ and a polynomial
 ; returns a polynomial followed by a * or / and a polynomial
+; returns a polynomial followed by a + or - and a polynomial
+
+; In a "xy" case, it returns x * y
+; returns nil otherwise
+
 (defun pemdas (l)
 
     (cond
+        ; xy case
+        ((null (rest l)) nil)
+        ((and (eq :poly (math-obj-kind (first l)))
+              (eq :poly (math-obj-kind (second l))))
+            (list (first l) (make-math-obj :kind '*) (second l)))
+        ; * / case
         ((null (cddr l)) nil)
         ((member (math-obj-kind (second l)) '(* /))
             (list (first l) (second l) (third l)))
@@ -155,10 +168,40 @@ var-e
 ; multiplies 2 polynomial terms
 (defun mult (t1 t2)
 
-    (let ((result (make-math-obj  :kind :var-e)))
+    (let ((result (make-math-obj  :kind :poly)))
         (setf (math-obj-coeff result)
             (* (or (math-obj-coeff t1) 1) (or (math-obj-coeff t2) 1)))
-        (setf (math-obj-var-e result)
-            (mult-vars (math-obj-var-e t1) (math-obj-var-e t2)))
+        (setf (math-obj-poly result)
+            (mult-vars (math-obj-poly t1) (math-obj-poly t2)))
     result) 
+)
+
+; returns the sum of two polynomials
+(defun add (t1 t2)
+
+    (cond
+    ((equal (math-obj-poly t1) (math-obj-poly t2))
+        (let* ((n (+ (math-obj-coeff t1) (math-obj-coeff t2) ))
+            (result (make-math-obj :kind :poly :coeff n :poly (math-obj-poly t1))))
+        result)
+    )
+    (t (list t1 (make-math-obj :kind '+) t2))
+    )
+)
+; simplifies a parenthetical expression
+; ex: 
+(defun simple (t1 t2 symbol)
+
+    (cond
+        ;((eq symbol '^) (power t1 t2))
+        ((eq symbol '*) (mult t1 t2))
+        ((eq symbol '/)
+            (list (make-math-obj :kind #\()
+            t1
+            (make-math-obj :kind symbol)
+            t2
+            (make-math-obj :kind #\))))
+        ((eq symbol '+) (add t1 t2))
+        ((eq symbol '-) (subt t1 t2))
+    )
 )
