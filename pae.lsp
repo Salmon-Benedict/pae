@@ -300,7 +300,16 @@ poly
     terms
 )
 
+(defun print-results (terms)
+
+(dolist (term terms)
+    (format t "~A ~A~%" (math-obj-coeff term) (math-obj-poly term)))
+
+)
 ;;; main
 
 (defparameter *w* (apply #'expand-parens (mapcar #'terms (wilkinson-n))))
+(print-results *w*)
+(format t "~%~%")
 (alter-19 *w* (- (expt 2 -23)))
+(print-results *w*)

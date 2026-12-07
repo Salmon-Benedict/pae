@@ -58,7 +58,12 @@ To expand a product, pass each factor as a list of terms:
 
 `pae.lsp` also has `terms`, `wilkinson-n` (the twenty factors as strings) and
 `alter-19`, which adds to the x^19 coefficient. Loading the file builds
-Wilkinson's polynomial in `*w*` and applies his perturbation of -2^-23.
+Wilkinson's polynomial in `*w*`, prints it, applies his perturbation of -2^-23
+and prints it again:
+
+```
+sbcl --script pae.lsp
+```
 
 ## Known gaps
 
