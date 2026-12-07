@@ -144,7 +144,6 @@ poly
 
 (defun pemdas (l)
 
-
     (cond
         ; xy case
         ((null (rest l)) nil)
@@ -155,11 +154,7 @@ poly
         ((null (cddr l)) nil)
         ((member (math-obj-kind (second l)) '(* /))
             (list (first l) (second l) (third l)))
-        ; + - case
-        #|
-        ((member (math-obj-kind (second l)) '(+ -))
-            (list (first l) (second l) (third l)))
-        |#
+        
         (t (pemdas (rest l))))
 )
 
@@ -185,15 +180,14 @@ poly
 
 (defun pemdas-h (l)
 
-
     (let* ((expression (pemdas l))
            (sign (and expression (math-obj-kind (second expression)))))
-      (if (or (equal '* sign) (equal '/ sign) (equal '+ sign) (equal '- sign))
+    (cond ((or (equal '* sign) (equal '/ sign))
           (progn
         (setf l (subst (simple (first expression) (third expression) sign) (first expression) l))
             (setf l (remove-if (lambda (x) (or (eql x (second expression)) (eql x (third expression)))) l))
-            (pemdas-h l))
-          l))
+            (pemdas-h l)))
+    (t l)))
 )
 ; helper, multiplies degree terms
 (defun mult-vars (vars1 vars2 &optional (result '()))
@@ -236,8 +230,29 @@ poly
     (t (list t1 (make-math-obj :kind '+) t2))
     )
 )
+(defun signed-terms (l &optional (sign '+) (result '()))
 
-; returns the difference of two polynomials
+    (cond
+    ((null l) (reverse result))
+    ((member (math-obj-kind (first l)) '(+ -))
+        (signed-terms (rest l) (math-obj-kind (first l)) result))
+    (t
+        (when (eq sign '-)
+            (setf (math-obj-coeff (first l)) (- (math-obj-coeff (first l)))))
+        (signed-terms (rest l) '+ (cons (first l) result))))
+)
+(defun add-all (l &optional (saved '()))
+
+
+    (cond
+    ((null l) nil)
+    ((null (rest l))                              ; first term is finished
+        (cons (first l) (add-all saved)))         ; <- the saved line
+    (t (let ((new (add (first l) (second l))))
+        (if (listp new)
+            (add-all (cons (first l) (cddr l))    ; unlike: set second aside
+                     (append saved (list (second l))))
+            (add-all (cons new (cddr l)) saved))))))   ; like: keep the sum; returns the difference of two polynomials
 (defun subt (t1 t2)
 
     (cond
