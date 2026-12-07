@@ -70,12 +70,21 @@ input equation: (x - 1)(x - 2)(x - 3)
 The input must be two or more parenthesized factors with nothing outside the
 parentheses.
 
+To differentiate a single-variable polynomial given as a string:
+
+```lisp
+(degree-zeroes (derivative "x^2 - 3x + 2"))
+;; => 2x and -3
+```
+
 ## Known gaps
 
 - Terms that cancel are kept with a zero coefficient (`x - x` gives `0x`)
   unless you pass the result through `zero-zeroes`
 - Variables must be in the same order to match: `xy + yx` is not combined
 - Division is not supported by the steps above
+- `derivative` takes a string, not a list of terms, and drops mixed terms such
+  as `xy`
 - In that input, anything outside the parentheses, as in `2(x - 1)(x - 2)`, is
   not supported and can loop forever
 - Nested parentheses and powers of a factor, as in `(x - 1)^2`, are not

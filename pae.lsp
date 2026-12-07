@@ -285,6 +285,18 @@ poly
 (defun zero-zeroes (l)
     (remove-if (lambda (term) (zerop (math-obj-coeff term))) l))
 
+(defun degree-zeroes (l)
+  "Returns l with all terms whose poly is ((x 0)) replaced  :poly nil."
+  (mapcar (lambda (term)
+            (if (and (math-obj-poly term)
+                     (= (length (math-obj-poly term)) 1)
+                     (zerop (second (first (math-obj-poly term)))))
+                (let ((new-term (copy-structure term)))
+                  ;(setf (math-obj-coeff new-term) 1)
+                  (setf (math-obj-poly new-term) nil)
+                  new-term)
+                term))
+          l))
 (defun expand-parens (terms1 terms2 &rest more)
   "Expands the product of two or more lists of polynomial terms, terms1, terms2, and any additional lists provided via &rest."
   (unless (and (listp terms1) (listp terms2))
@@ -302,6 +314,27 @@ poly
     (signed-terms (set-coeff-1 (smooth-structural_2
         (smooth-structural (structural (parse-str s)))))))
 
+; returns the derivative of an expression with respect to x (single variable, power rule)
+(defun derivative (s)
+  "Computes the derivative of a polynomial expression string s with respect to x using the power rule."
+  (let ((parsed (terms s)))
+    (remove nil (mapcar
+     (lambda (term)
+       (let* ((poly (math-obj-poly term))
+              (coeff (math-obj-coeff term)))
+         (if (and poly
+                  (= (length poly) 1)
+                  (eq (caar poly) 'X)
+                  (numberp (cadar poly))
+                  (not (zerop (cadar poly))))
+             (make-math-obj
+              :kind :poly
+              :coeff (* coeff (cadar poly))
+              :poly (list (list 'X (1- (cadar poly)))))
+             (if (and poly (= (length poly) 1) (eq (caar poly) 'X) (zerop (cadar poly)))
+                 nil ; derivative of constant is zero
+                 nil))))
+     parsed))))
 (defun wilkinson-n ()
   "Returns a list of strings representing Wilkinson's polynomial factors: (\"x - 1\" \"x - 2\" ... \"x - 20\")."
   (let ((n 1) (result '()))
@@ -341,17 +374,20 @@ poly
   
   (defun equation-expand (p)
 ; p is the output of parse-str
+    (zero-zeroes
     (apply #'expand-parens
         (mapcar (lambda (group)
                     (signed-terms (set-coeff-1 (smooth-structural_2 (smooth-structural
                         (structural (butlast (rest group))))))))   ; drop ( and )
-                (split-parens p))))
+                (split-parens p)))))
 ;;; main
 
 (defparameter *w* (apply #'expand-parens (mapcar #'terms (wilkinson-n))))
+
+(format t "Wilkinson's:~%~%")
 (print-results *w*)
-(format t "~%~%")
 (alter-19 *w* (- (expt 2 -23)))
+(format t "~%~% Wilkinson's perturbed:~%~%")
 (print-results *w*)
 
 (print-results (equation-expand (input-equation)))
