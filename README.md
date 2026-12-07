@@ -46,8 +46,6 @@ To simplify an expression:
 To expand a product, pass each factor as a list of terms:
 
 ```lisp
-(defun terms (s) (signed-terms (prep s)))
-
 (expand-parens (terms "x - 1") (terms "x - 2"))
 ;; => x^2, -3x and 2
 
@@ -57,6 +55,10 @@ To expand a product, pass each factor as a list of terms:
              collect (terms (format nil "x - ~D" k))))
 ;; => 21 terms with exact integer coefficients
 ```
+
+`pae.lsp` also has `terms`, `wilkinson-n` (the twenty factors as strings) and
+`alter-19`, which adds to the x^19 coefficient. Loading the file builds
+Wilkinson's polynomial in `*w*` and applies his perturbation of -2^-23.
 
 ## Known gaps
 

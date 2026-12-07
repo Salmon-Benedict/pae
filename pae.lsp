@@ -268,16 +268,39 @@ poly
 (defun zero-zeroes (l)
 
 )
-(defun expand-parens (l1 l2 &rest more)
-  "Expands the product of two or more lists of polynomial terms, l1, l2, and any additional lists provided via &rest."
-  (unless (and (listp l1) (listp l2))
-    (error "expand-parens: l1 and l2 must be lists"))
+(defun expand-parens (terms1 terms2 &rest more)
+  "Expands the product of two or more lists of polynomial terms, terms1, terms2, and any additional lists provided via &rest."
+  (unless (and (listp terms1) (listp terms2))
+    (error "expand-parens: terms1 and terms2 must be lists"))
   (let ((result '()))
-    (dolist (x l1)
-      (dolist (y l2)
+    (dolist (x terms1)
+      (dolist (y terms2)
         (push (mult x y) result)))
     (setf result (add-all (reverse result)))
     (if (and more (first more))
         (apply #'expand-parens result (first more) (rest more))
         result))
 )
+(defun terms (s)
+    (signed-terms (set-coeff-1 (smooth-structural_2
+        (smooth-structural (structural (parse-str s)))))))
+
+(defun wilkinson-n ()
+  "Returns a list of strings representing Wilkinson's polynomial factors: (\"x - 1\" \"x - 2\" ... \"x - 20\")."
+  (let ((n 1) (result '()))
+    (loop while (<= n 20) do
+      (setf result (append result (list (format nil "x - ~A" n))))
+      (incf n))
+    result)
+)
+(defun alter-19 (terms p)
+    (incf (math-obj-coeff
+              (find '((x 19)) terms :key #'math-obj-poly :test #'equal))
+          p)
+    terms
+)
+
+;;; main
+
+(defparameter *w* (apply #'expand-parens (mapcar #'terms (wilkinson-n))))
+(alter-19 *w* (- (expt 2 -23)))
