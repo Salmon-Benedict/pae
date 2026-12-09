@@ -314,9 +314,9 @@ poly
         (smooth-structural (structural (parse-str s)))))))
 
 ; returns the derivative of an expression with respect to x (single variable, power rule)
-(defun derivative (s)
+(defun derivative (l)
   "Computes the derivative of a polynomial expression string s with respect to x using the power rule."
-  (let ((parsed (terms s)))
+  ;(let ((parsed (terms s)))
     (remove nil (mapcar
      (lambda (term)
        (let* ((poly (math-obj-poly term))
@@ -333,7 +333,7 @@ poly
              (if (and poly (= (length poly) 1) (eq (caar poly) 'X) (zerop (cadar poly)))
                  nil ; derivative of constant is zero
                  nil))))
-     parsed))))
+     l)))
 (defun wilkinson-n ()
   "Returns a list of strings representing Wilkinson's polynomial factors: (\"x - 1\" \"x - 2\" ... \"x - 20\")."
   (let ((n 1) (result '()))
