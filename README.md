@@ -1,4 +1,4 @@
-# PArEns, Polynomial Algebra Engine
+# PAE, Polynomial Algebra Engine
 
 A Common Lisp library for working with algebra written as ordinary strings,
 such as `"x^2 - 3x + 2"`. The code is in `pae.lsp`,

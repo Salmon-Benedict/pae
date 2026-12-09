@@ -1,5 +1,4 @@
-#|parens, a polynomial algebra engine (PAE) by Stewart Breier
-PArEns
+#|pae, a polynomial algebra engine by Stewart Breier
 |#
 
 ; ex: "(3x^2y^4 - 2)(x^2 + y)"
