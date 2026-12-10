@@ -59,16 +59,15 @@ To expand a product, pass each factor as a list of terms:
 `pae.lsp` also has `terms`, `wilkinson-n` (the twenty factors as strings) and
 `alter-19`, which adds to the x^19 coefficient. Loading the file builds
 Wilkinson's polynomial in `*w*`, prints it, applies his perturbation of -2^-23
-and prints it again. It then asks for a product of your own and expands it:
+and prints it again:
 
 ```
 sbcl --script pae.lsp
-...
-input equation: (x - 1)(x - 2)(x - 3)
 ```
 
-The input must be two or more parenthesized factors with nothing outside the
-parentheses.
+To expand a product of your own, uncomment the last line of the file. It then
+asks for two or more parenthesized factors, such as `(x - 1)(x - 2)(x - 3)`,
+with nothing outside the parentheses.
 
 To differentiate a single-variable polynomial given as a list of terms:
 
@@ -79,6 +78,8 @@ To differentiate a single-variable polynomial given as a list of terms:
 
 ## Known gaps
 
+- `evaluate` is unfinished: loading the file warns about it, and calling it is
+  an error
 - Terms that cancel are kept with a zero coefficient (`x - x` gives `0x`)
   unless you pass the result through `zero-zeroes`
 - Variables must be in the same order to match: `xy + yx` is not combined

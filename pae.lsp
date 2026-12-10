@@ -310,13 +310,11 @@ poly
         result))
 )
 (defun terms (s)
-    (signed-terms (set-coeff-1 (smooth-structural_2
-        (smooth-structural (structural (parse-str s)))))))
+    (signed-terms (pemdas-h (set-coeff-1 (smooth-structural_2
+        (smooth-structural (structural (parse-str s))))))))
 
 ; returns the derivative of an expression with respect to x (single variable, power rule)
 (defun derivative (l)
-  "Computes the derivative of a polynomial expression string s with respect to x using the power rule."
-  ;(let ((parsed (terms s)))
     (remove nil (mapcar
      (lambda (term)
        (let* ((poly (math-obj-poly term))
@@ -359,13 +357,16 @@ poly
         (split-parens (nthcdr (length group) parens) (cons group result)))))
 );;; Inputting equations, and calling functions to structure and expand.
 
-(defun print-results (terms)
+(defun evaluate (l terms value)
 
-(dolist (term terms)
-    (format t "~A ~A~%" (math-obj-coeff term) (math-obj-poly term)))
+(dolist (term terms))
+    (setf (assoc term l) (expt term value))
 
 )
-
+(defun print-results (terms)
+    (dolist (term terms)
+        (format t "~A ~(~:{~A^~A~}~)~%" (math-obj-coeff term) (math-obj-poly term))))
+        
 (defun input-equation ()
   (format t "input equation: ")
   (finish-output)
@@ -379,6 +380,15 @@ poly
                     (signed-terms (set-coeff-1 (smooth-structural_2 (smooth-structural
                         (structural (butlast (rest group))))))))   ; drop ( and )
                 (split-parens p)))))
+(defun poly-out (l)
+  ; returns a list of math-obj as a string.
+  (let ((result '()))
+    (loop while l do
+      (let ((term (first l)))
+        (push (format nil "~A ~A" (math-obj-coeff term) (math-obj-poly term)) result))
+      (setf l (rest l)))
+    (reverse result))) ; Return the constructed list of strings
+
 ;;; main
 
 (defparameter *w* (apply #'expand-parens (mapcar #'terms (wilkinson-n))))
@@ -389,4 +399,4 @@ poly
 (format t "~%~% Wilkinson's perturbed:~%~%")
 (print-results *w*)
 
-(print-results (equation-expand (input-equation)))
+;(print-results (equation-expand (input-equation)))
