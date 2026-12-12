@@ -18,10 +18,20 @@ developed with SBCL.
 (smooth-structural_2
   (smooth-structural
     (structural (parse-str "3x^2 + y"))))
+;; => a list of math-objs: 3x^2, the + sign, and y
 
 ;; Multiply the variable parts of two terms
 (mult-vars '((x 2)) '((x 1) (y 4)))     ; => ((X 3) (Y 4))
+
+;; Go straight from a string to a list of terms, and print them
+(print-results (terms "3x^2y - 2"))     ; prints "3 x^2y" and "-2"
+
+;; Evaluate each term at x = 3
+(evaluate (terms "x^2 - 3x + 2") '((x . 3)))   ; => (9 -9 2)
 ```
+
+Note that loading `pae.lsp` also runs the Wilkinson demo at the bottom of the
+file, so it prints a long polynomial before your own results.
 
 Each term is a `math-obj` with a `kind`, a `coeff` and a `poly`, which is a
 list of `(variable exponent)` pairs.
@@ -78,8 +88,6 @@ To differentiate a single-variable polynomial given as a list of terms:
 
 ## Known gaps
 
-- `evaluate` is unfinished: loading the file warns about it, and calling it is
-  an error
 - Terms that cancel are kept with a zero coefficient (`x - x` gives `0x`)
   unless you pass the result through `zero-zeroes`
 - Variables must be in the same order to match: `xy + yx` is not combined

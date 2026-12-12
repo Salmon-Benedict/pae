@@ -357,17 +357,35 @@ poly
         (split-parens (nthcdr (length group) parens) (cons group result)))))
 );;; Inputting equations, and calling functions to structure and expand.
 
-(defun evaluate (l terms value)
+(defun evaluate (terms values)
+  "Evaluates a list of polynomial terms at a given value for the variable x.
+   Arguments:
+     terms - a list of math-obj structures representing polynomial terms.
+     value - the numeric value at which to evaluate the variable x.
+   Returns:
+     A list of evaluated coefficients for each term at the specified value."
+  (mapcar (lambda (term)
+            (let* ((poly (math-obj-poly term))
+                   (coeff (math-obj-coeff term))
+                   (term-value (reduce #'* 
+                                       (mapcar (lambda (pair)
+                                                 (let ((var (first pair))
+                                                       (deg (second pair)))
+                                                   (expt (or (cdr (assoc var values)) 1) deg)))
+                                               (or poly '()))
+                                       :initial-value (or coeff 1))))
+              term-value))
+          terms))
+(defun var-out (pair)
+    (format nil "~(~A~)~:[^~A~;~]" (first pair) (= (second pair) 1) (second pair)))
 
-(dolist (term terms))
-    (setf (assoc term l) (expt term value))
-
-)
 (defun print-results (terms)
     (dolist (term terms)
-        (format t "~A ~(~:{~A^~A~}~)~%" (math-obj-coeff term) (math-obj-poly term))))
-        
+        (format t "~A ~{~A~}~%" (math-obj-coeff term)
+                (mapcar #'var-out (math-obj-poly term)))))
+                        
 (defun input-equation ()
+  "Prompts the user to input an equation, reads a line from standard input, parses it into tokens, and returns the resulting list."
   (format t "input equation: ")
   (finish-output)
   (parse-str (read-line)))
