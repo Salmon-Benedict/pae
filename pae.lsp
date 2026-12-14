@@ -1,4 +1,5 @@
 #|pae, a polynomial algebra engine by Stewart Breier
+It was written with guidance from Claude, with some Claude code.
 |#
 
 ; ex: "(3x^2y^4 - 2)(x^2 + y)"
@@ -409,12 +410,5 @@ poly
 
 ;;; main
 
-(defparameter *w* (apply #'expand-parens (mapcar #'terms (wilkinson-n))))
-
-(format t "Wilkinson's:~%~%")
-(print-results *w*)
-(alter-19 *w* (- (expt 2 -23)))
-(format t "~%~% Wilkinson's perturbed:~%~%")
-(print-results *w*)
 
 ;(print-results (equation-expand (input-equation)))

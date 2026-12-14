@@ -30,9 +30,6 @@ developed with SBCL.
 (evaluate (terms "x^2 - 3x + 2") '((x . 3)))   ; => (9 -9 2)
 ```
 
-Note that loading `pae.lsp` also runs the Wilkinson demo at the bottom of the
-file, so it prints a long polynomial before your own results.
-
 Each term is a `math-obj` with a `kind`, a `coeff` and a `poly`, which is a
 list of `(variable exponent)` pairs.
 
@@ -67,17 +64,17 @@ To expand a product, pass each factor as a list of terms:
 ```
 
 `pae.lsp` also has `terms`, `wilkinson-n` (the twenty factors as strings) and
-`alter-19`, which adds to the x^19 coefficient. Loading the file builds
-Wilkinson's polynomial in `*w*`, prints it, applies his perturbation of -2^-23
-and prints it again:
+`alter-19`, which adds to the x^19 coefficient. `examples.lsp` loads `pae.lsp`,
+builds Wilkinson's polynomial in `*w*`, prints it, applies his perturbation of
+-2^-23 and prints it again:
 
 ```
-sbcl --script pae.lsp
+sbcl --script examples.lsp
 ```
 
-To expand a product of your own, uncomment the last line of the file. It then
-asks for two or more parenthesized factors, such as `(x - 1)(x - 2)(x - 3)`,
-with nothing outside the parentheses.
+To expand a product of your own, uncomment the last line of `pae.lsp`
+and run `sbcl --script pae.lsp`. It then asks for two or more parenthesized
+factors, such as `(x - 1)(x - 2)(x - 3)`, with nothing outside the parentheses.
 
 To differentiate a single-variable polynomial given as a list of terms:
 
