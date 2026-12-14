@@ -4,6 +4,9 @@ A Common Lisp library for working with algebra written as ordinary strings,
 such as `"x^2 - 3x + 2"`. The code is in `pae.lsp`,
 developed with SBCL.
 
+Lambda expressions, do you like them enough to parse them from infix,
+or do you like them enough to write them out each time?
+
 **Status:** early work in progress. The API will change.
 
 ## Try it
