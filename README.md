@@ -7,7 +7,8 @@ developed with SBCL.
 Lambda expressions, do you like them enough to parse them from infix,
 or do you like them enough to write them out each time?
 
-**Status:** early work in progress. The API will change.
+The code could use some tidyng up, and the interface could use some work,
+but it parses and does a little math.
 
 ## Try it
 
