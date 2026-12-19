@@ -84,26 +84,81 @@ To differentiate a single-variable polynomial given as a list of terms:
 ;; => 2x and -3
 ```
 
-## Coefficient lists
+## Using pae.cld.lisp as an interface
 
-`pae.cld.lisp`, written by Claude, turns polynomials into plain lists. It loads
-`pae.lsp` itself.
+`pae.cld.lisp`, written by Claude, takes polynomials as strings and returns
+plain lists, so you don't have to work with `math-obj` structures yourself.
+
+### 1. Load it
+
+Start `sbcl` in the folder that holds the files, then:
 
 ```lisp
-(load "pae.cld.lisp")
+(load "pae.cld.lisp")   ; loads pae.lsp too
+```
 
-;; One variable: coefficients from the highest degree down
-(struct-list (string-struct "x^3 + 2x + 9"))   ; => (1 0 2 9)
+### 2. Read a polynomial
 
-;; Any number of variables: each entry is a coefficient, then the exponents
+```lisp
+(defparameter *p* (string-struct "x^3 + 2x + 9"))
+```
+
+Write it as a sum of terms, with `^` for powers and no `*` between factors, as
+in `3x^2y`.
+
+### 3. Get a list back
+
+For one variable, `struct-list` gives the coefficients from the highest degree
+down, with a `0` for each missing degree:
+
+```lisp
+(struct-list *p*)   ; => (1 0 2 9)
+```
+
+For any number of variables, `multi-list` gives one entry per term: the
+coefficient, then the exponent of each variable. Its second value names the
+variables, in alphabetical order:
+
+```lisp
 (multi-list (string-struct "x^5y^3 + x^3yz^2 + xyz + 10"))
 ;; => ((1 5 3 0) (1 3 1 2) (1 1 1 1) (10 0 0 0))
 ;;    (X Y Z)
 ```
 
-`struct-list` signals an error for more than one variable. `multi-list` also
-combines terms such as `xy + yx`. `string-struct` takes a sum of terms; to use
-a product, expand it first with `expand-parens`.
+To keep both values:
+
+```lisp
+(multiple-value-bind (entries vars)
+    (multi-list (string-struct "2x - 3y"))
+  (format t "~S ~S~%" vars entries))
+;; prints (X Y) ((2 1 0) (-3 0 1))
+```
+
+### Products
+
+`string-struct` does not take parentheses. Expand a product first, passing each
+factor to `terms`:
+
+```lisp
+(struct-list (expand-parens (terms "x - 1") (terms "x - 2")))   ; => (1 -3 2)
+```
+
+### Results to expect
+
+- `struct-list` signals an error if there is more than one variable
+- A polynomial that cancels to nothing, such as `x - x`, gives `(0)` from
+  `struct-list` and `NIL` from `multi-list`
+- `multi-list` combines `xy + yx` into one entry
+
+### From a script
+
+Save this as `mine.lsp` in the same folder and run `sbcl --script mine.lsp`:
+
+```lisp
+(load (merge-pathnames "pae.cld.lisp" *load-truename*))
+
+(print (struct-list (string-struct "x^2 - 3x + 2")))   ; prints (1 -3 2)
+```
 
 ## Known gaps
 
