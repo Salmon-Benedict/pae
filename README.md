@@ -87,11 +87,33 @@ To differentiate a single-variable polynomial given as a list of terms:
 ;; => 2x and -3
 ```
 
+## Coefficient lists
+
+`pae.cld.lisp`, written by Claude, turns polynomials into plain lists. It loads
+`pae.lsp` itself.
+
+```lisp
+(load "pae.cld.lisp")
+
+;; One variable: coefficients from the highest degree down
+(struct-list (string-struct "x^3 + 2x + 9"))   ; => (1 0 2 9)
+
+;; Any number of variables: each entry is a coefficient, then the exponents
+(multi-list (string-struct "x^5y^3 + x^3yz^2 + xyz + 10"))
+;; => ((1 5 3 0) (1 3 1 2) (1 1 1 1) (10 0 0 0))
+;;    (X Y Z)
+```
+
+`struct-list` signals an error for more than one variable. `multi-list` also
+combines terms such as `xy + yx`. `string-struct` takes a sum of terms; to use
+a product, expand it first with `expand-parens`.
+
 ## Known gaps
 
 - Terms that cancel are kept with a zero coefficient (`x - x` gives `0x`)
   unless you pass the result through `zero-zeroes`
-- Variables must be in the same order to match: `xy + yx` is not combined
+- In `pae.lsp`, variables must be in the same order to match: `xy + yx` is not
+  combined
 - Division is not supported by the steps above
 - `derivative` is with respect to `x` only, and drops mixed terms such
   as `xy`
