@@ -71,3 +71,52 @@ and (X Y)."
                sums)
       (values (sort result #'higher-p :key #'rest)
               vars))))
+
+;;; The other direction: list -> math-obj terms -> string
+
+(defun make-term (coeff vars exps)
+  "Returns a math-obj for coeff times each of vars raised to the matching one of exps."
+  (let ((poly (loop for var in vars
+                    for exp in exps
+                    unless (eql exp 0) collect (list var exp))))
+    (make-math-obj :kind (if poly :poly :number) :coeff coeff :poly poly)))
+
+(defun list-struct (coeffs &optional (var 'x))
+  "The reverse of struct-list: (1 0 2 9) gives the terms of x^3 + 2x + 9."
+  (loop for c in coeffs
+        for degree downfrom (1- (length coeffs))
+        unless (eql c 0)
+          collect (make-term c (list var) (list degree))))
+
+(defun multi-struct (entries vars)
+  "The reverse of multi-list: takes a list of (coefficient . exponents) and the
+variables the exponents refer to, and returns math-obj terms."
+  (loop for (c . exps) in entries
+        unless (eql c 0)
+          collect (make-term c vars exps)))
+
+(defun term-string (term)
+  "Returns a term as a string, without its sign: -3x^2y gives \"3x^2y\"."
+  (let ((coeff (abs (math-obj-coeff term)))
+        (poly (math-obj-poly term)))
+    ;; a coefficient of 1 is only written for a constant
+    (format nil "~:[~A~;~*~]~{~A~}"
+            (and poly (eql coeff 1))
+            coeff
+            (mapcar #'var-out poly))))
+
+(defun struct-string (terms)
+  "The reverse of string-struct: returns a list of math-obj terms as a string,
+in the order given."
+  (let ((terms (zero-zeroes terms)))
+    (if (null terms)
+        "0"
+        (with-output-to-string (out)
+          (loop for term in terms
+                for first = t then nil
+                for negative = (minusp (math-obj-coeff term))
+                do (write-string (cond (first (if negative "-" ""))
+                                       (negative " - ")
+                                       (t " + "))
+                                 out)
+                   (write-string (term-string term) out))))))

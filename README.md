@@ -160,6 +160,67 @@ Save this as `mine.lsp` in the same folder and run `sbcl --script mine.lsp`:
 (print (struct-list (string-struct "x^2 - 3x + 2")))   ; prints (1 -3 2)
 ```
 
+### 4. Turn a list back into a string
+
+`list-struct` and `multi-struct` make terms from lists, and `struct-string`
+writes terms as a string:
+
+```lisp
+(struct-string (list-struct '(1 0 2 9)))     ; => "x^3 + 2x + 9"
+(struct-string (list-struct '(1 0 -4) 'y))   ; => "y^2 - 4"
+
+(struct-string (multi-struct '((1 5 3 0) (1 3 1 2) (1 1 1 1) (10 0 0 0))
+                             '(x y z)))
+;; => "x^5y^3 + x^3yz^2 + xyz + 10"
+```
+
+`list-struct` uses `x` unless you name another variable.
+
+## Demos
+
+Expand a product and read the answer as a string:
+
+```lisp
+(struct-string (expand-parens (terms "x - 1") (terms "x - 2") (terms "x - 3")))
+;; => "x^3 - 6x^2 + 11x - 6"
+```
+
+Combine like terms and put them in order:
+
+```lisp
+(multiple-value-bind (entries vars)
+    (multi-list (string-struct "3yx + 10 + x^2 - xy"))
+  (struct-string (multi-struct entries vars)))
+;; => "x^2 + 2xy + 10"
+```
+
+Do arithmetic on a coefficient list, here doubling every coefficient:
+
+```lisp
+(struct-string
+  (list-struct (mapcar (lambda (c) (* 2 c))
+                       (struct-list (string-struct "x^2 - 3x + 2")))))
+;; => "2x^2 - 6x + 4"
+```
+
+## Limitations of pae.cld.lisp
+
+Some input gives a wrong answer without any error:
+
+- Decimals: `"1.5x"` is read as `5x`
+- A doubled sign: `"x - -1"` is read as `x - 1`
+
+Other limits:
+
+- Parentheses and negative exponents, such as `x^-1`, signal an error
+- Division is not read. `struct-string` can write a fraction, as in
+  `"1/2x - 3/4"`, but `string-struct` can't read it back
+- `struct-list` takes one variable only
+- `string-struct` and `struct-string` keep the terms as given. Use `multi-list`
+  to combine terms such as `2x^2y + 3yx^2`
+- A variable that drops out is forgotten: `"x^0 + 1"` comes back as `"2"`
+- Upper and lower case are the same variable, written back in lower case
+
 ## Known gaps
 
 - Terms that cancel are kept with a zero coefficient (`x - x` gives `0x`)
