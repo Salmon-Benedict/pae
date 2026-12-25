@@ -7,6 +7,8 @@ developed with SBCL.
 Lambda expressions, do you like them enough to parse them from infix,
 or do you like them enough to write them out each time?
 
+I developed the code, then added Claude with a .cld file to clean up the interface.
+
 ## Try it
 
 ```lisp
